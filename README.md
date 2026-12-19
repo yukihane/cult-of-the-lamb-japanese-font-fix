@@ -48,8 +48,9 @@
 
 日本語でプレイしているのに、一部の漢字が中国語の字形で表示される問題です。日本語と中国語で同じ Unicode コードポイントを使う漢字でも、地域によって標準的な字形が異なることがあります。このため、日本語訳の文字列が正しくても、描画に使うフォントによって見た目が変わります。
 
-- **1.2.0 前後** — [当時の調査記録](https://note.com/umiinujp/n/n4715e8cb0f0e)によると、初期のバージョンでは日本語の字形で表示され、1.2.0 以降に表示が変わったとみられます。今回の検証では旧版を比較していないため、変更が入ったバージョンは未確定です。
-- **1.5.20.1033（2026 年 2 月）** — 漢字の字形の問題を [Massive Monster の Discord に報告](https://discord.com/channels/353179320644141057/1469376420894736394)し、[Steam ガイド「中華フォントBusting」](https://steamcommunity.com/sharedfiles/filedetails/?id=3670425905)で BepInEx と XUnity.AutoTranslator を使って外部フォントを読み込む回避策を紹介しました。
+- **1.2.0 前後** — [Massive Monster の Discord に投稿した不具合報告](https://discord.com/channels/353179320644141057/1469376420894736394)には、比較用に 2 本の動画を挙げました。[1.1.5.230 の映像（2 分 32 秒）](https://youtu.be/YN2BBXYLkbg?t=152)では日本語の字形が表示され、[1.2.1.275 の映像（29 秒）](https://youtu.be/7-AEILkal3M?t=29)では中国語の字形が混在しています。この比較から 1.2.0 前後に表示が変わったと推測していますが、最初に発生したバージョンは未確定です。
+- **1.5.20.1033（Windows PC）** — 2026 年 2 月 7 日、言語を日本語にすると「直」「復」「海」「刃」などが中国語の字形で常に表示されることを上記の Discord で報告しました。日本語設定では一貫して日本語の標準字形（JIS）を使うよう求め、[CJK フォントの技術解説](https://heistak.github.io/your-code-displays-japanese-wrong/)も紹介しました。
+- **当時の回避策** — [調査記録](https://note.com/umiinujp/n/n4715e8cb0f0e)と [Steam ガイド「中華フォントBusting」](https://steamcommunity.com/sharedfiles/filedetails/?id=3670425905)で、BepInEx と XUnity.AutoTranslator を使って外部フォントを読み込む方法を紹介しました。
 - **1.5.26.1060** — メインメニューで漢字ごとに描画元を調べたところ、ゲーム同梱の Noto Sans JP にある文字も中国語用フォントから描画されていました。そこで、この MOD では日本語設定のときだけ同梱フォントの参照順を変えるようにしました。
 
 以前の手順を見直した理由は、XUnity.AutoTranslator v5.5.1 の [フォールバック追加処理](https://github.com/bbepis/XUnity.AutoTranslator/blob/v5.5.1/src/XUnity.AutoTranslator.Plugin.Core/AutoTranslationPlugin.cs#L194-L221)では、リストの末尾にフォントを追加しても先に見つかる漢字の字形を変更できないためです。また、以前の手順で正規表現を書き込んだ [`_Substitutions.txt` は正規表現に対応していません](https://github.com/bbepis/XUnity.AutoTranslator/blob/v5.5.1/README.md#substitutions)。
