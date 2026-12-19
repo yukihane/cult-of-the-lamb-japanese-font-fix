@@ -2,10 +2,13 @@
 param(
     [ValidateSet('Install','Build','Status','Remove','Verify','Baseline')]
     [string]$Action = 'Status',
-    [string]$GameDir = 'D:\SteamLibrary\steamapps\common\Cult of the Lamb'
+    [string]$GameDir = (Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Steam\steamapps\common\Cult of the Lamb')
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if (!(Test-Path -LiteralPath $GameDir -PathType Container)) {
+    throw "Game folder not found: $GameDir. Specify the game's installation folder with -GameDir."
+}
 $GameDir = (Get-Item -LiteralPath $GameDir).FullName
 $exe = Join-Path $GameDir 'Cult Of The Lamb.exe'
 $managed = Join-Path $GameDir 'Cult Of The Lamb_Data\Managed'

@@ -12,10 +12,10 @@
 .\FontFix.ps1 Install
 ```
 
-既定のインストール先は `D:\SteamLibrary\steamapps\common\Cult of the Lamb` です。別の場所にインストールした場合は、各コマンドに `-GameDir` でゲームの実行ファイルがあるフォルダーを指定してください。
+既定では、[Windows 版 Steam の標準ライブラリ](https://help.steampowered.com/ja/faqs/view/4BD4-4528-6B2E-8327)にあるゲームフォルダー（通常は `C:\Program Files (x86)\Steam\steamapps\common\Cult of the Lamb`）を参照します。別の場所にインストールした場合は、各コマンドの `-GameDir` にゲームの実行ファイルがあるフォルダーを指定してください。たとえば、D ドライブのライブラリを使う場合は次のように実行します。
 
 ```powershell
-.\FontFix.ps1 Install -GameDir 'C:\Program Files (x86)\Steam\steamapps\common\Cult of the Lamb'
+.\FontFix.ps1 Install -GameDir 'D:\SteamLibrary\steamapps\common\Cult of the Lamb'
 ```
 
 完了したら Steam から通常どおり起動し、言語を日本語にします。毎回スクリプトを実行する必要はありません。以前の記事の方法を導入済みの場合は、フォントの強制上書きや翻訳が競合しないよう、先に XUnity.AutoTranslator を無効にしてください。スクリプトは他の MOD を削除しません。
