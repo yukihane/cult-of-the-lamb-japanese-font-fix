@@ -44,6 +44,16 @@
 
 **解除するとき**はゲームを終了して `Remove` を実行します。導入前からあった BepInEx は残ります。本スクリプトが導入した BepInEx も、他のプラグインやパッチャーの DLL がある場合、またはローダーの管理対象ファイルが変更されている場合は残ります。生成されたログ、設定、キャッシュも残ります。導入記録は解除に使うため手動で削除しないでください。
 
+## 問題の経緯
+
+日本語でプレイしているのに、一部の漢字が中国語の字形で表示される問題です。日本語と中国語で同じ Unicode コードポイントを使う漢字でも、地域によって標準的な字形が異なることがあります。このため、日本語訳の文字列が正しくても、描画に使うフォントによって見た目が変わります。
+
+- **1.2.0 前後** — [当時の調査記録](https://note.com/umiinujp/n/n4715e8cb0f0e)によると、初期のバージョンでは日本語の字形で表示され、1.2.0 以降に表示が変わったとみられます。今回の検証では旧版を比較していないため、変更が入ったバージョンは未確定です。
+- **1.5.20.1033（2026 年 2 月）** — 漢字の字形の問題を [Massive Monster の Discord に報告](https://discord.com/channels/353179320644141057/1469376420894736394)し、[Steam ガイド「中華フォントBusting」](https://steamcommunity.com/sharedfiles/filedetails/?id=3670425905)で BepInEx と XUnity.AutoTranslator を使って外部フォントを読み込む回避策を紹介しました。
+- **1.5.26.1060** — メインメニューで漢字ごとに描画元を調べたところ、ゲーム同梱の Noto Sans JP にある文字も中国語用フォントから描画されていました。そこで、この MOD では日本語設定のときだけ同梱フォントの参照順を変えるようにしました。
+
+以前の手順を見直した理由は、XUnity.AutoTranslator v5.5.1 の [フォールバック追加処理](https://github.com/bbepis/XUnity.AutoTranslator/blob/v5.5.1/src/XUnity.AutoTranslator.Plugin.Core/AutoTranslationPlugin.cs#L194-L221)では、リストの末尾にフォントを追加しても先に見つかる漢字の字形を変更できないためです。また、以前の手順で正規表現を書き込んだ [`_Substitutions.txt` は正規表現に対応していません](https://github.com/bbepis/XUnity.AutoTranslator/blob/v5.5.1/README.md#substitutions)。
+
 ## 原因と検証結果
 
 TextMesh Pro はメインフォントにない文字をフォールバックリストから順番に探します。同じ漢字が複数のフォントに収録されている場合、先に見つかった字形が使われます。今回のバージョンでは、日本語を選んでも共通リストで中国語用が日本語用に先行していました。起動ログに読み込み失敗の警告があっても、メニュー表示時には JP を含む各フォントが読み込まれていました。
@@ -56,5 +66,3 @@ TextMesh Pro はメインフォントにない文字をフォールバックリ�
 TMP のアクティブなテキストについて、`textInfo.characterInfo` の `isVisible` が真の漢字（U+4E00～U+9FFF）を重複込みで数え、文字ごとの `fontAsset` を確認しました。別々の起動で検出した文字数は異なります。全画面や全漢字の網羅試験ではありません。
 
 MOD は 0.5 秒ごとにゲームの言語とフォントの読み込み状況を確認し、日本語のときだけ `TMP_Settings.fallbackFontAssets` の JP を最初の SC・TC・KR の前に移します。日本語以外に切り替わったら移動前の位置へ戻します。JP にない文字は後続のフォントで補います。メインフォントや個別のフォールバックに字形がある場合はそちらが優先されます。将来のアップデートでフォント名、言語コード、シーン名が変わると修正や計測が動かなくなる可能性があります。
-
-[以前の Steam ガイド](https://steamcommunity.com/sharedfiles/filedetails/?id=3670425905) では XUnity.AutoTranslator を使いましたが、[v5.5.1 のフォールバック追加処理](https://github.com/bbepis/XUnity.AutoTranslator/blob/v5.5.1/src/XUnity.AutoTranslator.Plugin.Core/AutoTranslationPlugin.cs#L194-L221) はリスト末尾への追加であり、[`_Substitutions.txt` は正規表現をサポートしていません](https://github.com/bbepis/XUnity.AutoTranslator/blob/v5.5.1/README.md#substitutions)。今回は元の文字列を変更せず、同梱フォントの優先順位だけを調整します。
